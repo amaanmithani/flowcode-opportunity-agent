@@ -25,7 +25,7 @@ export interface PublicItem {
   whats_coming: string;
   idea: string;
   why_flowcode: string;
-  products: { name: string; url: string }[];
+  products: { name: string; url: string; benefit: string }[];
   proof: { brand: string; result: string; url: string } | null;
   sources: PublicSource[];
 }
@@ -39,6 +39,15 @@ export interface PublicPlan {
   updated_at: string;
   items: PublicItem[];
 }
+
+// What each product means for the customer, in their words.
+const BENEFITS: Record<string, string> = {
+  flowcodes: "Codes people actually scan, wherever you show up",
+  flowurls: "Trackable links in every post, email and ad",
+  flowhubs: "A landing page you can change anytime, without reprinting",
+  flowid: "Every scan becomes a contact you own",
+  analytics: "See which places and channels drive scans",
+};
 
 export function toPublic(plan: Plan, version: number, updatedAt: string): PublicPlan {
   return {
@@ -63,7 +72,7 @@ export function toPublic(plan: Plan, version: number, updatedAt: string): Public
         whats_coming: i.whats_coming,
         idea: i.idea,
         why_flowcode: i.why_flowcode,
-        products: i.products.map(productById).filter((p) => !!p).map((p) => ({ name: p.name, url: p.url })),
+        products: i.products.map(productById).filter((p) => !!p).map((p) => ({ name: p.name, url: p.url, benefit: BENEFITS[p.id] ?? p.name })),
         proof: cs ? { brand: cs.brand, result: cs.metrics[0] ?? "", url: cs.url } : null,
         sources: i.source_ids
           .map((id) => plan.sources[id])
