@@ -127,10 +127,11 @@ export async function callParsed<S extends z.ZodType>(meter: Meter, a: Omit<Call
 
 export function webTools(searches: number, fetches: number, maxContentTokens = 5000): BetaToolUnion[] {
   // Basic web tools: the dynamic-filtering versions failed in our first project's runs.
-  return [
-    { type: "web_search_20250305", name: "web_search", max_uses: searches },
-    { type: "web_fetch_20250910", name: "web_fetch", max_uses: fetches, max_content_tokens: maxContentTokens },
-  ];
+  // The API rejects max_uses of 0, so a tool with no budget is left out entirely.
+  const tools: BetaToolUnion[] = [];
+  if (searches > 0) tools.push({ type: "web_search_20250305", name: "web_search", max_uses: searches });
+  if (fetches > 0) tools.push({ type: "web_fetch_20250910", name: "web_fetch", max_uses: fetches, max_content_tokens: maxContentTokens });
+  return tools;
 }
 
 export function textOf(content: BetaContentBlock[]): string {
