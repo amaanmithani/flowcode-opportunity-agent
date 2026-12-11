@@ -1,5 +1,38 @@
 # Flowcode Opportunity Agent
 
+## Final round: Campaign Planner (new)
+
+The research agent now powers a **12-month campaign plan** for one company, a rep chat that edits it, and a customer link that always shows the latest version. The demo company is **The Hershey Company**.
+
+- **Rep workspace:** `/plans/hershey`. The plan, a year timeline and the chat with the agent.
+- **Customer link:** `/p/<token>`. Mobile-first, no scores or internal notes, and it updates within seconds of an edit. The rep sees when it was opened and on what device.
+
+**What it does**
+- **A plan.** 6–10 activations over the next 12 months. Each has a date window, what's coming, the idea, why Flowcode fits (with a real case study), and its sources. Timing is either *announced* (a dated source) or *expected* (based on last year's dated release).
+- **Edits change only what you ask.** The model edits through tools (`update_item`, `remove_item`, `add_item`, `update_intro`, `research_idea`, `undo_last_change`). Code applies each call to a copy of the plan, so untouched items stay byte-identical and sources stay attached. Every change is a new saved version with a field-level diff. **Undo** and **Restore** are one click.
+- **New ideas need real sources.** `research_idea` runs live web search and fetch. Every quote is checked against the page it came from (fuzzy match ≥ 90 on the fetched text, max age 550 days). If nothing holds up, nothing is added and the agent says so. The chat lists the pages it checked.
+- **Claim check.** A small model compares each item's claims with its quotes and returns *supported*, *partial* or *unsupported*. Unsupported plan items are dropped, and unsupported edits are rejected.
+
+**Numbers (Hershey)**
+
+| Action | Time | Cost |
+|---|---|---|
+| New plan from scratch (research + plan + checks) | ~2.5 min | ~$0.80 |
+| Edit (e.g. move an item a month) | ~3 s | ~$0.04 |
+| New idea, researched and added | ~20–30 s | ~$0.20 |
+| New idea with no support (nothing added) | ~10–30 s | ~$0.13–0.19 |
+| Undo / restore | instant | $0 |
+
+**Models:** Sonnet 5.5 researches, extracts, edits and drafts. Opus 5.5 writes the plan. Haiku 5.5 runs the claim check.
+
+**Stack:** Next.js 16 on Vercel, Anthropic TypeScript SDK, Upstash Redis for plans, versions, chat and opens (local JSON files when Redis isn't configured). A daily spend cap (`DAILY_CAP_USD`, default $25) limits cost because the demo has no login.
+
+**Run locally:** `cd web && npm install && npm run dev`, with `ANTHROPIC_API_KEY` set (or in the root `.env`). Code lives in `web/lib/agent/` (research, verify, plan, edit) and `web/lib/plan/` (types, store, diff, customer view).
+
+---
+
+## Round 1: Opportunity Agent
+
 Give it a company name or website. It researches what the brand is doing **right now** across TV, social, email, events, packaging and retail. It returns a short, ranked list of where Flowcode can help. Each opportunity says what's happening, why Flowcode fits, and where the fact came from. Every fact is checked against its source page before it is shown.
 
 **Sample output:** [The Hershey Company](data/briefs/hershey.md) ([JSON](data/briefs/hershey.json)). Two more brands were run to test that the approach generalizes: [e.l.f. Beauty](data/briefs/e-l-f-beauty.md) and [Starbucks](data/briefs/starbucks.md).

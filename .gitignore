@@ -20,3 +20,6 @@ out/
 
 # fake layout fixtures, never ship
 web/data/briefs/fixture-*.json
+
+# local plan store (dev without Redis)
+web/.data/

@@ -6,6 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { ResearchBox } from "@/components/research-box";
 import { ACCOUNT_LABELS, listBriefs } from "@/lib/briefs";
 import type { Brief } from "@/lib/types";
+import { PlanBuilder } from "@/components/plan/plan-builder";
+import { getHead, listPlanSlugs } from "@/lib/plan/store";
+import { windowLabel } from "@/lib/plan/util";
 
 // Live research needs the Python agent running next to the web app, which is true locally.
 // It is off automatically on Vercel (which sets VERCEL=1) or when LIVE_RUNS=off.
@@ -102,24 +105,65 @@ async function Accounts() {
   );
 }
 
+async function Plans() {
+  await connection();
+  const heads = (await Promise.all((await listPlanSlugs()).map((s) => getHead(s)))).filter((h) => !!h);
+  if (!heads.length) return <p className="rounded-xl border p-4 text-sm text-muted-foreground">No plans yet. Build one below.</p>;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {heads.map((h) => (
+        <Link key={h.plan.slug} href={`/plans/${h.plan.slug}`} className="group flex flex-col rounded-2xl border p-5 transition-colors hover:bg-muted/40">
+          <span className="text-sm text-muted-foreground">{windowLabel(h.plan.horizon)}</span>
+          <span className="mt-1 text-xl font-semibold tracking-tight">{h.plan.company}</span>
+          <span className="mt-1 text-sm text-muted-foreground">
+            {h.plan.items.length} dated moments · {Object.keys(h.plan.sources).length} verified sources · version {h.version}
+          </span>
+          <ul className="mt-3 space-y-1 text-sm">
+            {h.plan.items.slice(0, 4).map((i) => (
+              <li key={i.id} className="flex gap-2">
+                <span className="w-24 shrink-0 text-muted-foreground">{windowLabel(i.window)}</span>
+                <span className="truncate">{i.title}</span>
+              </li>
+            ))}
+          </ul>
+          <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-medium">
+            Open the plan <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:py-14">
       <p className="text-sm font-medium text-muted-foreground">Flowcode Opportunity Agent</p>
-      <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">What every account is doing right now</h1>
+      <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">The next 12 months for every account</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">
-        The agent researches a brand&apos;s current campaigns across TV, social, email, events, packaging and retail. It checks
-        every fact against its source and matches each opportunity to a Flowcode product and a case study.
+        The agent researches what a brand has coming up, checks every quote against its source, and turns it into a dated
+        campaign plan. A rep refines the plan by chatting with the agent and shares a live link with the customer.
       </p>
 
-      <div className="mt-8">
+      <section className="mt-8">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Campaign plans</h2>
+        <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl border bg-muted/40" />}>
+          <Plans />
+        </Suspense>
+        <div className="mt-4">
+          <PlanBuilder />
+        </div>
+      </section>
+
+      <h2 className="mt-14 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Opportunity briefs: what each brand is doing now</h2>
+      <div className="mt-3">
         <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl border bg-muted/40" />}>
           <Accounts />
         </Suspense>
       </div>
 
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Research another brand</h2>
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Research another brief</h2>
         {LIVE ? (
           <ResearchBox />
         ) : (
