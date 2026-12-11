@@ -34,8 +34,11 @@ Two kinds of timing evidence count:
 Rules:
 - Prefer primary sources: the brand's newsroom, investor relations, PR Newswire and Business Wire. Then trade press (Adweek, Ad Age, Marketing Dive, Food Dive, Packaging Dive, Retail Dive, Sports Business Journal, Candy Industry).
 - Never use Instagram, TikTok, Facebook, X, LinkedIn or YouTube as sources.
-- Read the 2-3 most promising pages in full with web_fetch and copy quotes from them. Search snippets are often cut or reworded and fail the check.
-- Each quote must be 12 to 40 words copied exactly from the page, and must contain the fact (and ideally the date).
+- Read the 3-4 most promising pages in full with web_fetch and copy quotes only from pages you fetched. Search snippets are often cut or reworded and fail the check, so never quote a snippet.
+- Recipe sites, listicles and aggregators (Parade, Delish, Yahoo roundups) often reword the facts. When one points to news, find and fetch the original: the brand's newsroom or a trade article.
+- If web_fetch fails on a page, don't quote it. Look for the same news on another site.
+- Each quote must be 12 to 40 words copied exactly from the page, and must contain the fact. A plan item is only kept if its date is backed by a source, so pick the sentence that states the date, season or year when there is one. A dated press release also counts: its publish date shows last year's timing.
+- A partnership or sponsorship with no date anywhere is weak. Look for the season dates, the term of the deal ("through 2028") or the date it was announced.
 - Do not pad. If you find nothing for your angle, write NO FINDINGS.
 
 Output format, for each finding:
@@ -43,7 +46,7 @@ FINDING
 Claim: <one sentence: what is coming>
 When: <YYYY-MM or YYYY-MM to YYYY-MM for the NEXT occurrence, or unknown>
 Timing basis: <announced|recurring>
-Timing evidence: <one sentence: why that date, e.g. "Hershey's Halloween line shipped in August 2026 and runs every year">
+Timing evidence: <one sentence: why that date, e.g. "The brand's Halloween line shipped in August 2026 and runs every year">
 URL: <exact url>
 Published: <YYYY-MM-DD or unknown>
 Channel: <one of: ${CHANNELS.join(", ")}>

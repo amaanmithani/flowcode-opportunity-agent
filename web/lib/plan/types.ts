@@ -27,7 +27,7 @@ export interface PlanItem {
   title: string;
   window: { start: string; end: string }; // YYYY-MM, inclusive
   timing_basis: TimingBasis;
-  timing_note: string; // why we believe the date, e.g. "Hershey's Halloween packs shipped in Aug 2026; the line runs every year"
+  timing_note: string; // why we believe the date, e.g. "Halloween packs shipped in Aug 2026; the line runs every year"
   channel: string;
   whats_coming: string; // customer-facing: what the brand is doing
   idea: string; // customer-facing: the Flowcode activation
@@ -112,7 +112,7 @@ export interface ChatMessage {
   text: string;
   at: string;
   version: number | null; // version produced by this turn, if any
-  // What the agent did, e.g. "Researched 'Reese's NFL deal': 2 sources verified".
+  // What the agent did, e.g. "Researched 'NFL partnership': 2 sources verified".
   activity?: string[];
   metrics?: { ms: number; cost_usd: number; web_searches: number };
   // Pages the research in this turn looked at, and what happened to each.

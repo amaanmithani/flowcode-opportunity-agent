@@ -36,8 +36,14 @@ export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 export const FALLBACK_MODELS = new Set(["claude-sonnet-5-5", "claude-opus-5-5"]);
 
 // Research budgets.
-export const PLAN_WORKER_SEARCHES = 4;
-export const PLAN_WORKER_FETCHES = 3;
+export const PLAN_WORKER_SEARCHES = 5;
+export const PLAN_WORKER_FETCHES = 5;
+// A brand with no earlier brief gets one extra research pass when the first pass verifies
+// fewer sources than this (about half of verified sources become plan items once dates are
+// checked). The pass covers the weakest angles only.
+export const TOPUP_BELOW = 10;
+export const TOPUP_ANGLES = 2;
+export const TOPUP_MAX_FIRST_PASS_MS = 110_000;
 export const IDEA_SEARCHES = 4;
 export const IDEA_FETCHES = 3;
 export const FETCH_MAX_CONTENT_TOKENS = 5000;

@@ -201,7 +201,7 @@ export function Workspace({ slug }: { slug: string }) {
             <p className="text-xs text-muted-foreground">Edits apply only to what you ask about. Sources stay attached.</p>
           </div>
           <div className="min-h-0 flex-1">
-            <ChatPanel slug={slug} chat={data.chat} onDone={() => load()} />
+            <ChatPanel slug={slug} chat={data.chat} itemTitles={plan.items.map((i) => i.title)} onDone={() => load()} />
           </div>
         </aside>
       </div>

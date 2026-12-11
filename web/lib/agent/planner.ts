@@ -13,7 +13,7 @@ import { CHANNELS, computeScore, isMonth, windowLabel } from "../plan/util";
 import { newItemId } from "../plan/ids";
 
 const ItemSchema = z.object({
-  title: z.string().describe("At most 8 words, names the moment, e.g. 'Reese's Halloween packs'"),
+  title: z.string().describe("At most 8 words, names the moment, e.g. 'Halloween limited-edition packs'"),
   window_start: z.string().describe("YYYY-MM"),
   window_end: z.string().describe("YYYY-MM, same as start for a single month"),
   timing_basis: z.enum(["announced", "recurring"]),
@@ -42,7 +42,7 @@ const PlanSchema = z.object({
 });
 
 export const WRITING_RULES = `Writing rules for customer-facing fields (title, whats_coming, idea, why_flowcode, intro):
-- The reader is the brand's marketing team. Write to them plainly: "Your Halloween packs ship in August", not "Hershey's".
+- The reader is the brand's marketing team. Write to them plainly: "Your Halloween packs ship in August", not "<Brand>'s Halloween packs".
 - Brand facts must come from the quotes: they are the only text the customer can check. The "Claim" lines are research notes and may include details that are not in the quote; leave those details out. Never invent numbers, partners, products or dates.
 - For recurring items, say it is based on last year's timing (e.g. "Based on last year, the next run lands in October").
 - No scores, no internal jargon, no sales-speak ("synergy", "leverage", "unlock"). Short sentences.

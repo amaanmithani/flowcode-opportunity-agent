@@ -5,12 +5,21 @@ import { ArrowUp, Loader2 } from "lucide-react";
 import { cn } from "cn";
 import type { ChatMessage, CheckedSource, Metrics } from "@/lib/plan/types";
 
-const SUGGESTIONS = [
-  "Move the Halloween item one month earlier",
-  "Research a sports sponsorship we could add",
-  "Make the intro shorter and warmer",
-  "Undo that",
-];
+// Suggestions name this plan's own items, so a new brand never sees another brand's examples.
+function suggestionsFor(titles: string[]) {
+  const short = (t: string) => (t.length > 34 ? `${t.slice(0, 32).trimEnd()}…` : t);
+  const seasonal = titles.find((t) => /hallow|ween|easter|holiday|valentine|summer|christmas/i.test(t)) ?? titles[0];
+  const other = titles.find((t) => t !== seasonal);
+  return {
+    chips: [
+      seasonal ? `Move "${short(seasonal)}" one month earlier` : null,
+      "Research a sports sponsorship we could add",
+      "Make the intro shorter and warmer",
+      "Undo that",
+    ].filter((c): c is string => !!c),
+    placeholder: other ? `e.g. Push "${short(other)}" back a month and mention the retailer` : "e.g. Add a back-to-school item and mention the retailer",
+  };
+}
 
 const STATUS: Record<CheckedSource["status"], { label: string; cls: string }> = {
   verified: { label: "verified", cls: "text-emerald-700 dark:text-emerald-400" },
@@ -54,7 +63,8 @@ function fmtMetrics(m: Pick<Metrics, "ms" | "cost_usd" | "web_searches">) {
   return `${(m.ms / 1000).toFixed(1)}s · $${m.cost_usd.toFixed(3)}${m.web_searches ? ` · ${m.web_searches} searches` : ""}`;
 }
 
-export function ChatPanel({ slug, chat, onDone }: { slug: string; chat: ChatMessage[]; onDone: (r: TurnResult) => void }) {
+export function ChatPanel({ slug, chat, itemTitles, onDone }: { slug: string; chat: ChatMessage[]; itemTitles: string[]; onDone: (r: TurnResult) => void }) {
+  const { chips, placeholder } = suggestionsFor(itemTitles);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<{ text: string; activity: string[] } | null>(null);
@@ -161,7 +171,7 @@ export function ChatPanel({ slug, chat, onDone }: { slug: string; chat: ChatMess
 
       <div className="border-t p-3">
         <div className="mb-2 flex flex-wrap gap-1.5">
-          {SUGGESTIONS.map((s) => (
+          {chips.map((s) => (
             <button key={s} type="button" disabled={busy} onClick={() => send(s)} className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50">
               {s}
             </button>
@@ -184,7 +194,7 @@ export function ChatPanel({ slug, chat, onDone }: { slug: string; chat: ChatMess
               }
             }}
             rows={2}
-            placeholder="e.g. Push the Easter item to April and mention the retailer"
+            placeholder={placeholder}
             className="min-h-[44px] flex-1 resize-none rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             disabled={busy}
           />
